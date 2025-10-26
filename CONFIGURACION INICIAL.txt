@@ -1,0 +1,75 @@
+//  CONFIGURACION INICIAL  //
+
+# Iniciar sesión como superusuario (root)
+su -
+
+# Actualizar e instalar 'sudo'
+apt update
+apt install sudo
+
+# Añadir tu usuario al grupo 'sudo'
+usermod -aG sudo server
+
+# Salir de la sesión de root
+exit
+
+# Reiniciar la VM para aplicar los cambios de grupo
+sudo reboot
+
+//  INSTALACION DEL STACK LAMP  //
+
+# Actualizar la lista de paquetes
+sudo apt update
+
+# Instalar Apache (ya estaba), MariaDB y PHP con sus módulos
+sudo apt install mariadb-server php libapache2-mod-php php-mysql
+
+# Reiniciar Apache para que cargue el módulo de PHP
+sudo systemctl restart apache2
+
+//  ASEGURAR LA BDD  //
+
+sudo mariadb-secure-installation
+
+//  CREACION DE LA PAGINA WEB  //
+
+# 1. Probar que PHP funciona (archivo temporal)
+sudo nano /var/www/html/info.php
+# (Pegar dentro: <?php phpinfo(); ?>)
+# (Probar http://IP_local/info.php en el navegador)
+sudo rm /var/www/html/info.php
+
+# 2. Borrar la página por defecto de Apache
+sudo rm /var/www/html/index.html
+
+# 3. Crear la página principal del TP
+sudo nano /var/www/html/index.php
+# (Aquí se creó el código html de la pagina)
+
+# 4. Descargar el archivo ISO para pruebas de descarga
+sudo apt install wget
+cd /var/www/html/
+sudo wget -O debian-13.iso "https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd/debian-13.1.0-amd64-DVD-1.iso"
+
+// INSTALACION DE NGROK  //
+
+# Moverse a la carpeta personal
+cd ~
+
+# Instalar dependencias para ngrok
+sudo apt install curl tar
+
+# Descargar ngrok
+wget https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz
+
+# Descomprimir
+tar -xvzf ngrok-v3-stable-linux-amd64.tgz
+
+# Mover ngrok a un directorio del sistema
+sudo mv ngrok /usr/local/bin/
+
+# Autenticar tu cuenta (reemplazar con tu token)
+ngrok config add-authtoken <AUTHTOKEN proporcionado por ngrok>
+
+# Iniciar el túnel para exponer el puerto 80 (Apache)
+ngrok http 80
